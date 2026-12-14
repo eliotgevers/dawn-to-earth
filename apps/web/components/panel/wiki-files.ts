@@ -1,5 +1,6 @@
 import { glob, readFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
+import { cacheLife } from "next/cache";
 import type { WikiArticle } from "@/components/panel/data";
 
 const directory = resolve(process.cwd(), "../../wiki");
@@ -7,6 +8,7 @@ const segment = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export async function readWikiArticle(parts: readonly string[]) {
   "use cache";
+  cacheLife("max");
   if (parts.length !== 2 || !parts.every((part) => segment.test(part))) return null;
   const slug = parts.join("/");
   let source: string;
@@ -35,6 +37,7 @@ export async function readWikiArticle(parts: readonly string[]) {
 
 export async function loadWikiIndex(): Promise<WikiArticle[]> {
   "use cache";
+  cacheLife("max");
   const files: string[][] = [];
   for await (const file of glob("*/*.md", { cwd: directory, withFileTypes: true })) {
     if (file.isFile()) files.push([basename(file.parentPath), basename(file.name, ".md")]);

@@ -107,6 +107,8 @@ async function readAssembly(db: Reader, board: "engineering" | "production", pla
     production: new Map(production.map(row => [row.id, row])),
     verification: new Map([...Object.entries(verification.records).flatMap(([test, rows]) => rows.map(row => ({ ...row, test: test as VerificationTest }))), ...evidence].map(row => [row.id, row])),
   };
+  // Reuse plain links within this read so React can serialize each destination once.
+  const plainLinks = new Map<LinkableRecord, RecordConnection>();
   function linkedRecord(record: AssemblyRecord, section: "engineering" | "production"): AssemblyRecord {
     if (record.origin === "local") {
       if (!record.impacts) return record;
@@ -145,6 +147,11 @@ async function readAssembly(db: Reader, board: "engineering" | "production", pla
       if (section === "verification") {
         const comparison = comparisons.get(id);
         if (comparison) return { ...comparison, role };
+      }
+      if (!unit && !role && !detailField) {
+        const link = plainLinks.get(target) ?? connectionToRecord(section, target);
+        plainLinks.set(target, link);
+        return link;
       }
       const link = connectionToRecord(section, { ...target, unit: unit ?? target.unit });
       if (detailField && "fields" in target) link.detail = target.fields.find(([label]) => label === detailField)?.[1];
