@@ -8,6 +8,17 @@ import { readTimeline } from "../records/timeline";
 import { writeWorkspace } from "../workspace";
 import { databaseTest } from "./postgres.test-support";
 
+databaseTest("plain links share a destination without inheriting another record's detail", async tx => {
+  const { records } = await readEngineering(tx);
+  const definition = (id: string) => records.engineering.find(row => row.id === id)?.links
+    .find(link => link.href === "/engineering#label-definition");
+  const mockup = definition("study-label-mockup");
+  assert(mockup);
+  expect(definition("bench-b-index-interface")).toBe(mockup);
+  expect(mockup.detail).toBeUndefined();
+  expect(definition("label-location-change")?.detail).toBe("Outward-facing cover panel");
+});
+
 databaseTest("editing a change clears its affected links on reopen and preserves its original unit-edition history", async tx => {
   const unit = { serial: "LK-016", revisionId: "bench-a", revision: "Rev A" };
   const sibling = { ...unit, serial: "LK-014" };
