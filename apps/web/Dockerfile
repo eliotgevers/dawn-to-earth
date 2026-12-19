@@ -1,4 +1,4 @@
-FROM oven/bun:1.4.2 AS development
+FROM oven/bun:1.5.0 AS development
 WORKDIR /workspace
 COPY package.json bun.lock ./
 COPY apps/web/package.json apps/web/package.json
